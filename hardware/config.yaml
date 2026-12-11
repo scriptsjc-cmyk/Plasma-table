@@ -18,9 +18,8 @@
 # If you instead wire common-cathode (GPIO to PUL+/DIR+, minuses to GND),
 # remove every :low from the step and direction pins.
 #
-# Limit switches and the hardware E-stop are reserved but left as NO_PIN so
-# the board will boot and jog before those switches are fitted. Uncomment the
-# pin lines in the "when switches are fitted" notes after they are wired.
+# X and Y limit switches are active (NC, far end, hard limits only, no homing).
+# The Z limit and the hardware E-stop are reserved but left as NO_PIN.
 #
 # Pin map (27 Nov 2026) — green screw-terminal adapter, USB at the bottom.
 # Right side, top to bottom:
@@ -45,8 +44,8 @@ board: ESP32 DevKitC V1 30-pin
 
 # Do not require homing before jogging. Turn must_home on after limit
 # switches are fitted, tested, and homing cycles are enabled below.
-# Homing: every axis has cycle: 0 and limit_* pins NO_PIN (X/Y switches not
-# yet fitted; Z is left out of $H because the float sensor probes the sheet).
+# Homing: every axis has cycle: 0. X/Y switches only act as hard limits;
+# Z has no switch because the float sensor probes the sheet.
 # In FluidNC 4.1.1, cycle 0 means the axis is left out of $H (Home all).
 # $H with no cycle 1+ axes logs "No homing cycles defined" and goes to Alarm;
 # it does not move and does not set machine zero. Do not run $HX/$HY/$HZ
@@ -114,10 +113,11 @@ axes:
       seek_mm_per_min: 1500
       feed_mm_per_min: 100
     motor0:
-      limit_neg_pin: NO_PIN
-      # When an NC limit switch is fitted at the negative/home end:
-      # limit_neg_pin: gpio.33:pu
-      hard_limits: false
+      # NC switch at the far end, wired gpio.33 to GND. Closed = low = OK;
+      # pressed or a broken wire = high = hard-limit alarm. limit_all_pin so
+      # it trips whichever way the axis is moving. Homing stays off (cycle 0).
+      limit_all_pin: gpio.33:pu
+      hard_limits: true
       pulloff_mm: 2
       standard_stepper:
         step_pin: gpio.16:low
@@ -137,10 +137,11 @@ axes:
       seek_mm_per_min: 1500
       feed_mm_per_min: 100
     motor0:
-      limit_neg_pin: NO_PIN
-      # When an NC limit switch is fitted at the negative/home end:
-      # limit_neg_pin: gpio.25:pu
-      hard_limits: false
+      # NC switch at the far end, wired gpio.25 to GND. Closed = low = OK;
+      # pressed or a broken wire = high = hard-limit alarm. limit_all_pin so
+      # it trips whichever way the axis is moving. Homing stays off (cycle 0).
+      limit_all_pin: gpio.25:pu
+      hard_limits: true
       pulloff_mm: 2
       standard_stepper:
         # gpio.5 can pulse briefly at power-up; enable the drivers after boot.
