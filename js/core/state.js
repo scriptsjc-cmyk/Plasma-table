@@ -1,7 +1,7 @@
 // The one shared state object, plus the few live references init() fills in (machine, sketch, ...).
 // Other modules import these names directly: ES module bindings are live, so they always see the current value.
 export const S = {
-  cfg: null, chart: null, jogStep: 10, status: { state: "Disconnected" }, job: null, prepared: null,
+  cfg: null, chart: null, jogStep: 0.1, status: { state: "Disconnected" }, job: null, prepared: null,
   gcode: null, design: null, fileName: "", safety: {}, src: "file", showMachine: true, cur: 1, material: null, thickness: null, connected: false, currentPart: null, cutStep: 1,
   lastAlarm: null, lastAlarmCode: null, speed: null, lastFeedOv: 100,
   // work zero lives in the machine model (M.zeroConfirmed) so startJob can enforce it; STOP / reset / home / alarm clear it there
